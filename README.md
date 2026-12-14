@@ -10,6 +10,10 @@ Sensoren met de goedkoopste tankstations (super, diesel, lpg) en stookolie in de
 <!-- GitHub Sponsors badge, toont live het aantal sponsors -->
 [![Sponsor via GitHub](https://img.shields.io/github/sponsors/sarnog?style=for-the-badge&logo=github&label=Sponsors&color=EA4AAA)](https://github.com/sponsors/sarnog)
 
+<!-- ha-marketplace:exclude-start -->
+<!-- My Home Assistant-badge: opent deze repository in de Marketplace van je eigen HA -->
+[![Open je Home Assistant en open deze repository in de Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Sarnog&repository=Carbu_com&category=integration)
+
 ## Installeren via de Marketplace
 
 1. Zoek **Carbu.com** in de Marketplace en installeer.
@@ -21,9 +25,10 @@ Sensoren met de goedkoopste tankstations (super, diesel, lpg) en stookolie in de
 Het domein (`carbu_com`) is gelijk gebleven, dus je bestaande instellingen en entiteiten blijven behouden. **Verwijder de integratie niet**: dan ben je al je locaties en entiteiten kwijt.
 
 1. Maak eerst een backup.
-2. Marketplace → menu (⋮) → **Aangepaste repositories**: voeg `https://github.com/Sarnog/Carbu_com` toe (type **Integratie**).
+2. Instellingen → Marketplace → rechtsboven de knop om een repository via een GitHub-link toe te voegen (*Add from link*): vul `https://github.com/Sarnog/Carbu_com` in (type **Integratie**).
 3. Download Carbu.com vanuit deze repository; de bestanden worden overschreven.
 4. Herstart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Steun dit project ☕
 
@@ -72,7 +77,7 @@ For electricity price expectations [this Entso-E integration](https://github.com
 
 ## Installation
 - Search for **Carbu.com** in the Marketplace and install it.
-  - Coming from the old repository? Add `https://github.com/Sarnog/Carbu_com` as a custom repository (type *Integration*) and download it over the existing install. Do not remove the integration first, or you lose your configuration and entities.
+  - Coming from the old repository? In Settings → Marketplace, use *Add from link* (upper right) to add `https://github.com/Sarnog/Carbu_com` (type *Integration*) and download it over the existing install. Do not remove the integration first, or you lose your configuration and entities.
 - Restart Home Assistant
 - Add 'Carbu.com' integration via HA Settings > 'Devices and Services' > 'Integrations'
 - Provide country, postal code and select the desired sensors
