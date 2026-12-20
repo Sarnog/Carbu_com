@@ -1,6 +1,7 @@
 import json
 import logging
 import requests
+from curl_cffi import requests as cffi_requests
 import uuid
 import re
 import math
@@ -286,6 +287,8 @@ class ComponentSession(object):
         self.s = requests.Session()
         self.s.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36"
         self.s.headers["Referer"] = "https://carbu.com/"
+        # carbu.com is behind a Cloudflare bot check: use a Chrome-impersonating session for it
+        self.carbu = cffi_requests.Session(impersonate="chrome", headers={"Referer": "https://carbu.com/"})
         # self.API_KEY_GEOCODIFY = GEO_API_KEY
         # self.GEOCODIFY_BASE_URL = "https://api.geocodify.com/v2/"
         self.API_KEY_GEOAPIFY = GEO_API_KEY
@@ -299,7 +302,7 @@ class ComponentSession(object):
         # _LOGGER.debug(f"convertPostalCode: postalcode: {postalcode}, country: {country}, town: {town}")
         header = {"Content-Type": "application/x-www-form-urlencoded"}
         data ={"location":str(postalcode),"SHRT":1}
-        response = self.s.get(f"https://carbu.com//commonFunctions/getlocation/controller.getlocation_JSON.php?location={postalcode}&SHRT=1",headers=header,timeout=30)
+        response = self.carbu.get(f"https://carbu.com//commonFunctions/getlocation/controller.getlocation_JSON.php?location={postalcode}&SHRT=1",headers=header,timeout=30)
         if response.status_code != 200:
             _LOGGER.error(f"ERROR: {response.text}")
         assert response.status_code == 200
@@ -327,7 +330,7 @@ class ComponentSession(object):
         _LOGGER.debug(f"convertPostalCode: postalcode: {postalcode}, country: {country}, town: {town}")
         header = {"Content-Type": "application/x-www-form-urlencoded"}
         data ={"location":str(postalcode),"SHRT":1}
-        response = self.s.get(f"https://carbu.com//commonFunctions/getlocation/controller.getlocation_JSON.php?location={postalcode}&SHRT=1",headers=header,timeout=30)
+        response = self.carbu.get(f"https://carbu.com//commonFunctions/getlocation/controller.getlocation_JSON.php?location={postalcode}&SHRT=1",headers=header,timeout=30)
         if response.status_code != 200:
             _LOGGER.error(f"ERROR: {response.text}")
         assert response.status_code == 200
@@ -403,7 +406,7 @@ class ComponentSession(object):
         #CARU.COM BE / FR / LU:
         header = {"Content-Type": "application/x-www-form-urlencoded"}
 
-        response = self.s.get(f"https://carbu.com/belgie//liste-stations-service/{fueltype.code}/{town}/{postalcode}/{locationinfo}",headers=header,timeout=10)
+        response = self.carbu.get(f"https://carbu.com/belgie//liste-stations-service/{fueltype.code}/{town}/{postalcode}/{locationinfo}",headers=header,timeout=10)
         if response.status_code != 200:
             _LOGGER.error(f"ERROR: {response.text}")
         assert response.status_code == 200
@@ -950,7 +953,7 @@ class ComponentSession(object):
         # Diesel: https://carbu.com/belgie//index.php/voorspellingen?p=M&C=D
         _LOGGER.debug(f"https://carbu.com/belgie//index.php/voorspellingen?p=M&C={fueltype_prediction_code}")
 
-        response = self.s.get(f"https://carbu.com/belgie//index.php/voorspellingen?p=M&C={fueltype_prediction_code}",headers=header,timeout=30)
+        response = self.carbu.get(f"https://carbu.com/belgie//index.php/voorspellingen?p=M&C={fueltype_prediction_code}",headers=header,timeout=30)
         if response.status_code != 200:
             _LOGGER.error(f"ERROR: {response.text}")
         assert response.status_code == 200
@@ -1025,7 +1028,7 @@ class ComponentSession(object):
         # Diesel: https://carbu.com/belgie/lpg
         _LOGGER.debug(f"https://carbu.com/belgie/{fueltype_prediction_code}")
 
-        response = self.s.get(f"https://carbu.com/belgie/{fueltype_prediction_code}",headers=header,timeout=30)
+        response = self.carbu.get(f"https://carbu.com/belgie/{fueltype_prediction_code}",headers=header,timeout=30)
         if response.status_code != 200:
             _LOGGER.error(f"ERROR: {response.text}")
         assert response.status_code == 200

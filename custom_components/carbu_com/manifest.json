@@ -12,7 +12,8 @@
   "issue_tracker": "https://github.com/Sarnog/Carbu_com/issues",
   "requirements": [
     "bs4",
-    "ratelimit"
+    "ratelimit",
+    "curl_cffi"
   ],
   "version": "12.0.7"
 }
