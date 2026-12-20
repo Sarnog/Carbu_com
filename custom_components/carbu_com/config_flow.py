@@ -21,6 +21,7 @@ from homeassistant.const import (
 )
 
 from . import DOMAIN, NAME
+from .const import CARBU_LOCATION
 from .utils import *
 
 _LOGGER = logging.getLogger(DOMAIN)
@@ -294,9 +295,12 @@ class ComponentFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         """Handle a flow initialized by the user."""
         if user_input is not None:
             self._init_info.update(user_input)
+            town = self.find_town_by_name(user_input.get('town'))
+            if town is not None:
+                # store the carbu location so it doesn't need to be looked up again after every restart
+                self._init_info[CARBU_LOCATION] = {key: town.get(key) for key in ("id", "n", "pn", "cn")}
             # _LOGGER.debug(f"individualstation: {user_input.get('individualstation')}")
             if user_input.get('individualstation') == True:
-                town = self.find_town_by_name(user_input.get('town'))
                 # self._stations = []
                 self._stations = await self.hass.async_add_executor_job(lambda: self._session.getFuelPrices(self._init_info.get('postalcode'), self._init_info.get('country'), self._init_info.get('town'), town.get('id'), FuelType.DIESEL, False))
                 # for station in carbuStationInfo:
@@ -414,6 +418,8 @@ class ComponentOptionsHandler(config_entries.ConfigFlow):
             user_input[FuelType.OILSTD.name_lowercase] = self.config_entry.data.get(FuelType.OILSTD.name_lowercase, True)
             user_input[FuelType.OILEXTRA.name_lowercase] = self.config_entry.data.get(FuelType.OILEXTRA.name_lowercase, True)
             user_input["quantity"] = self.config_entry.data.get("quantity", 1000)
+            if self.config_entry.data.get(CARBU_LOCATION) is not None:
+                user_input[CARBU_LOCATION] = self.config_entry.data.get(CARBU_LOCATION)
             
             if user_input.get('country') not in ['NL','IT','US','ES'] or user_input.get('GEO_API_KEY') not in ['','GEO_API_KEY']:
                 self.hass.config_entries.async_update_entry(
