@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.typing import ConfigType
 from .utils import check_settings, FuelType, ComponentSession
+from .const import CARBU_LOCATION
 
 # Removed reading from manifest file
 
@@ -80,6 +81,15 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     component_data = ComponentData(config, hass)
     coordinator = CarbuDataUpdateCoordinator(hass, component_data)
     await coordinator.async_config_entry_first_refresh()
+
+    location = component_data._carbuLocationInfo
+    if config.get(CARBU_LOCATION) is None and location and location.get("id"):
+        # entries created before the location was stored: save it once
+        # (done before the update listener is added, so this doesn't trigger a reload)
+        hass.config_entries.async_update_entry(
+            config_entry,
+            data={**config_entry.data, CARBU_LOCATION: {key: location.get(key) for key in ("id", "n", "pn", "cn")}},
+        )
 
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][config_entry.entry_id] = coordinator

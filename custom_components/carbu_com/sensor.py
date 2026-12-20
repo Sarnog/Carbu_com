@@ -14,6 +14,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from . import DOMAIN, NAME
+from .const import CARBU_LOCATION
 from .utils import ComponentSession, FuelType, check_settings
 
 _LOGGER = logging.getLogger(DOMAIN)
@@ -350,6 +351,13 @@ class ComponentData:
         self._city = None
         self._countryname = None
         self._locationinfo = None
+        stored_location = config.get(CARBU_LOCATION)
+        if stored_location and stored_location.get("id") and self._country.lower() in ['be','fr','lu']:
+            self._carbuLocationInfo = stored_location
+            self._town = stored_location.get("n")
+            self._city = stored_location.get("pn")
+            self._countryname = stored_location.get("cn")
+            self._locationinfo = stored_location.get("id")
         
         self._quantity = config.get("quantity")
         self._super95 = config.get(FuelType.SUPER95.name_lowercase)
